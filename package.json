@@ -1,0 +1,15 @@
+{
+  "name": "ryumedia-platform",
+  "version": "1.0.0",
+  "description": "RYUMEDIA anime dubbing studio web platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.22.2",
+    "mysql2": "^2.3.3"
+  },
+  "author": "",
+  "license": "ISC"
+}

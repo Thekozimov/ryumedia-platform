@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RYUMEDIA - Tomosha Qilish</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0b0c10; }
+    </style>
+</head>
+<body class="text-gray-100 font-sans">
+
+    <!-- NAVIGATSIYA (Mobilbop Header) -->
+    <header class="border-b border-gray-800 bg-[#0f111a] sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <a href="index.html" class="text-xl font-black tracking-wider text-purple-500">RYUMEDIA</a>
+            <div class="flex items-center space-x-4">
+                <a href="index.html" class="text-sm text-gray-400 hover:text-white transition">Bosh Sahifa</a>
+                <a href="admin/index.html" class="text-xs bg-gray-800 px-3 py-1.5 rounded-lg text-gray-300">Admin</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ASOSIY PLEYER KONTEYNERI -->
+    <main class="max-w-5xl mx-auto px-4 py-6 md:py-12">
+        
+        <!-- Orqaga qaytish havolasi -->
+        <div class="mb-4">
+            <a href="index.html" class="text-xs md:text-sm text-purple-400 hover:underline inline-flex items-center space-x-1">
+                <span>&larr; Bosh sahifaga qaytish</span>
+            </a>
+        </div>
+
+        <!-- Video Player Oynasi (Responsive Box) -->
+        <div class="bg-black rounded-2xl overflow-hidden shadow-2xl border border-gray-800 aspect-video w-full relative">
+            <video id="ryuPlayer" controls autoplay class="w-full h-full object-contain">
+                <!-- Video manzilini JS dinamik joylashtiradi -->
+                Your browser does not support the video tag.
+            </video>
+        </div>
+
+        <!-- Anime Ma'lumotlari Matni -->
+        <div class="mt-6 bg-[#12141c] p-4 md:p-6 rounded-2xl border border-gray-800/80 space-y-3">
+            <span class="bg-purple-600/20 text-purple-400 text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-md border border-purple-500/20">
+                RYUMEDIA Ovoz Bergan
+            </span>
+            <h1 id="animeTitle" class="text-2xl md:text-3xl font-black text-white tracking-wide">
+                Anime yuklanmoqda...
+            </h1>
+            <p id="animeStatus" class="text-xs md:text-sm text-gray-400 font-medium">
+                Qismlar: <span class="text-white font-bold" id="animeEpisodes">--</span>
+            </p>
+            <div class="pt-2 border-t border-gray-800 flex flex-wrap gap-2">
+                <button onclick="alert('Tez orada audio yo\'laklar qo\'shiladi!')" class="bg-gray-800 hover:bg-gray-700 text-xs font-bold px-4 py-2 rounded-lg transition">🔊 O'zbekcha (Dub)</button>
+                <button onclick="alert('Tez orada subtitrlar qo\'shiladi!')" class="bg-gray-800/40 text-gray-500 text-xs font-bold px-4 py-2 rounded-lg cursor-not-allowed" disabled>💬 Subtitr yo'q</button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#0f111a] border-t border-gray-800 mt-20 py-6 text-center text-xs text-gray-500">
+        <p>&copy; 2026 RYUMEDIA Fandub platformasi.</p>
+    </footer>
+
+    <!-- Video Player Dinamik Scripti -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const animeId = urlParams.get('id');
+
+            if (!animeId) {
+                document.getElementById('animeTitle').innerText = "Anime topilmadi!";
+                return;
+            }
+
+            // Backend API dan ma'lumotni so'rab olish
+            fetch('/api/anime')
+                .then(res => res.json())
+                .then(data => {
+                    const activeAnime = data.find(item => item.id === animeId);
+                    
+                    if (activeAnime) {
+                        // Dom elementlarini MongoDB ma'lumotlari bilan to'ldirish
+                        document.getElementById('animeTitle').innerText = activeAnime.title;
+                        document.getElementById('animeEpisodes').innerText = activeAnime.episodes;
+                        
+                        // Video elementiga bulutli linkni ulash
+                        const player = document.getElementById('ryuPlayer');
+                        player.src = activeAnime.video;
+                    } else {
+                        document.getElementById('animeTitle').innerText = "Loyihani yuklashda xatolik yuz berdi.";
+                    }
+                })
+                .catch(err => {
+                    console.error("Error loading streaming payload:", err);
+                    document.getElementById('animeTitle').innerText = "Server bilan aloqa uzildi.";
+                });
+        });
+    </script>
+</body>
+</html>

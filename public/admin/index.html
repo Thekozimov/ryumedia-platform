@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RYUMEDIA - Admin Boshqaruv Paneli</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #0b0c10; }
+    </style>
+</head>
+<body class="text-gray-100 font-sans">
+
+    <!-- ADMIN HEADER -->
+    <header class="border-b border-gray-800 bg-[#0f111a] sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <span class="text-xl font-black tracking-wider text-purple-500">RYUMEDIA</span>
+                <span class="bg-purple-600/20 text-purple-400 text-[10px] font-bold px-2 py-0.5 rounded border border-purple-500/30">ADMIN</span>
+            </div>
+            <a href="../index.html" class="text-xs text-gray-400 hover:text-white transition">&larr; Saytga qaytish</a>
+        </div>
+    </header>
+
+    <!-- ASOSIY ISHCHI MUHIT -->
+    <main class="max-w-7xl mx-auto px-4 py-8 md:py-12">
+        
+        <!-- Yuqori qism: Sarlavha va Yangi qo'shish tugmasi -->
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
+            <div>
+                <h1 class="text-2xl font-black tracking-wide text-white">Anime Loyihalarini Boshqarish</h1>
+                <p class="text-xs md:text-sm text-gray-400 mt-1">Platformadagi barcha yuklangan daryolarni tahrirlash yoki o'chirish.</p>
+            </div>
+            <div>
+                <a href="add-anime.html" class="inline-block bg-purple-600 hover:bg-purple-700 text-white font-bold text-sm px-5 py-2.5 rounded-xl transition shadow-lg shadow-purple-950/20">
+                    + Yangi Anime Qo'shish
+                </a>
+            </div>
+        </div>
+
+        <!-- JADVAL (MANAGE TABLE) -->
+        <div class="bg-[#0f111a] rounded-2xl border border-gray-800 overflow-hidden shadow-xl">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="border-b border-gray-800 bg-gray-900/50 text-xs font-bold text-gray-400 tracking-wider">
+                            <th class="p-4 w-16 text-center">ID</th>
+                            <th class="p-4">Anime Nomi</th>
+                            <th class="p-4 w-32 text-center">Qismlar</th>
+                            <th class="p-4 w-40 text-center">Amallar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminAnimeTable" class="text-sm divide-y divide-gray-800/60">
+                        <!-- Ma'lumotlar JS orqali avtomatik yuklanadi -->
+                        <tr>
+                            <td colspan="4" class="p-8 text-center text-gray-500 animate-pulse">
+                                MySQL ma'lumotlar bazasidan loyihalar yuklanmoqda...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="max-w-7xl mx-auto px-4 py-8 text-center text-xs text-gray-600 border-t border-gray-900 mt-12">
+        <p>&copy; 2026 RYUMEDIA Admin xavfsiz muhiti.</p>
+    </footer>
+
+    <!-- DINAMIK BOSHQARUV SCRIPTi -->
+    <script>
+        document.addEventListener('DOMContentLoaded', loadAdminData);
+
+        function loadAdminData() {
+            const tbody = document.getElementById('adminAnimeTable');
+
+            fetch('/api/anime')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.length === 0) {
+                        tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-gray-500">Hozircha hech qanday anime yuklanmagan.</td></tr>`;
+                        return;
+                    }
+
+                    tbody.innerHTML = ''; // Tozalash
+                    data.forEach((anime, index) => {
+                        const tr = document.createElement('tr');
+                        tr.className = "hover:bg-gray-900/30 transition";
+                        tr.innerHTML = `
+                            <td class="p-4 text-center font-mono text-gray-500 text-xs">${anime.id}</td>
+                            <td class="p-4 font-bold text-white tracking-wide">${anime.title}</td>
+                            <td class="p-4 text-center"><span class="bg-gray-800 px-2.5 py-1 rounded text-xs text-gray-300 font-bold">${anime.episodes} ta</span></td>
+                            <td class="p-4 text-center flex items-center justify-center space-x-2">
+                                <a href="edit-anime.html?id=${anime.id}" class="bg-blue-600/10 text-blue-400 border border-blue-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-blue-600 hover:text-white transition">
+                                    Tahrirlash
+                                </a>
+                                <button onclick="deleteAnime(${anime.id})" class="bg-red-600/10 text-red-400 border border-red-500/20 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-red-600 hover:text-white transition">
+                                    O'chirish
+                                </button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(err => {
+                    console.error("Xatolik:", err);
+                    tbody.innerHTML = `<tr><td colspan="4" class="p-8 text-center text-red-500 font-medium">Baza bilan aloqa o'rnatishda xatolik yuz berdi.</td></tr>`;
+                });
+        }
+
+        function deleteAnime(id) {
+            if (confirm("Haqiqatan ham ushbu animeni butunlay o'chirib tashlamoqchimisiz?")) {
+                fetch(`/api/admin/delete/${id}`, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(result => {
+                        if (result.success) {
+                            alert("Anime muvaffaqiyatli o'chirildi!");
+                            loadAdminData(); // Jadvalni yangilash
+                        } else {
+                            alert("O'chirishda xatolik yuz berdi.");
+                        }
+                    })
+                    .catch(err => alert("Serverda xatolik yuz berdi."));
+            }
+        }
+    </script>
+</body>
+</html>
